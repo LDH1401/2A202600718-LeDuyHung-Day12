@@ -11,6 +11,30 @@ import logging
 from dataclasses import dataclass, field
 
 
+def load_local_env(path: str = ".env") -> None:
+    """
+    Load .env for local demos without overriding real environment variables.
+    Cloud platforms still inject config through the environment.
+    """
+    if not os.path.exists(path):
+        return
+
+    with open(path, encoding="utf-8") as env_file:
+        for raw_line in env_file:
+            line = raw_line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+
+            key, value = line.split("=", 1)
+            key = key.strip()
+            value = value.strip().strip('"').strip("'")
+            if key:
+                os.environ.setdefault(key, value)
+
+
+load_local_env()
+
+
 @dataclass
 class Settings:
     # Server

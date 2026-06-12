@@ -12,16 +12,21 @@
 ```
 develop/
 ├── app.py          # ❌ Anti-patterns: hardcode secrets, no config, no health check
-├── .env.example
 └── requirements.txt
 ```
 
 ### Chạy thử
 ```bash
-cd basic
-pip install -r requirements.txt
+cd 01-localhost-vs-production/develop
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 python app.py
-# Truy cập: http://localhost:8000
+```
+
+Mở terminal khác để test:
+```bash
+curl -X POST "http://localhost:8000/ask?question=hello"
 ```
 
 ### Những vấn đề trong code này:
@@ -45,11 +50,22 @@ production/
 
 ### Chạy thử
 ```bash
-cd advanced
-pip install -r requirements.txt
+cd 01-localhost-vs-production/production
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 cp .env.example .env
 # Sửa .env nếu cần
 python app.py
+```
+
+Mở terminal khác để test:
+```bash
+curl http://localhost:8000/health
+curl http://localhost:8000/ready
+curl http://localhost:8000/ask -X POST \
+  -H "Content-Type: application/json" \
+  -d '{"question": "hello"}'
 ```
 
 ### So sánh với Basic:

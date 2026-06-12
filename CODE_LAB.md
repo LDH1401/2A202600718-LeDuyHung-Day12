@@ -81,7 +81,9 @@ Tìm:
 ###  Exercise 1.2: Chạy basic version
 
 ```bash
-pip install -r requirements.txt
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 python app.py
 ```
 
@@ -97,7 +99,10 @@ curl -X POST "http://localhost:8000/ask?question=hello"
 ```bash
 cd ../production
 cp .env.example .env
-pip install -r requirements.txt
+# Sửa .env nếu cần
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 python app.py
 ```
 

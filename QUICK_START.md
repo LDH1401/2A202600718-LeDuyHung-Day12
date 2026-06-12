@@ -1,100 +1,103 @@
-# ⚡ Quick Start — Get Started in 5 Minutes
+# ⚡ Bắt Đầu Nhanh — Làm Quen Trong 5 Phút
 
-> Jump right into the lab without reading everything first
-
----
-
-## 🎯 Goal
-
-Deploy your first AI agent to the cloud in under 30 minutes.
+> Vào thẳng lab mà không cần đọc hết mọi thứ trước
 
 ---
 
-## ✅ Prerequisites Check
+## 🎯 Mục tiêu
 
-Run these commands to verify you're ready:
+Deploy AI agent đầu tiên của bạn lên cloud trong dưới 30 phút.
+
+---
+
+## ✅ Kiểm tra prerequisites
+
+Chạy các command này để xác nhận bạn đã sẵn sàng:
 
 ```bash
-# Check Python
-python --version
-# Should be 3.11 or higher
+# Kiểm tra Python
+python3 --version
+# Cần là 3.11 hoặc cao hơn
 
-# Check Docker
+# Kiểm tra Docker
 docker --version
 docker compose version
 
-# Check Git
+# Kiểm tra Git
 git --version
 ```
 
-If any command fails, install the missing tool first.
+Nếu command nào fail, hãy install tool còn thiếu trước.
 
 ---
 
-## 🚀 Fast Track (30 minutes)
+## 🚀 Fast Track (30 phút)
 
-### Step 1: Clone & Setup (2 minutes)
+### Step 1: Clone & Setup (2 phút)
 
 ```bash
-# Navigate to the project
+# Đi tới project
 cd day12_ha-tang-cloud_va_deployment
 
-# Check structure
+# Kiểm tra structure
 ls
-# Should see: 01-localhost-vs-production, 02-docker, etc.
+# Cần thấy: 01-localhost-vs-production, 02-docker, etc.
 ```
 
-### Step 2: Run Basic Example (3 minutes)
+### Step 2: Run Basic Example (3 phút)
 
 ```bash
 cd 01-localhost-vs-production/develop
-pip install -r requirements.txt
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 python app.py
 ```
 
-In another terminal:
+Trong terminal khác:
 ```bash
-curl http://localhost:8000/ask -X POST \
-  -H "Content-Type: application/json" \
-  -d '{"question": "Hello"}'
+curl -X POST "http://localhost:8000/ask?question=Hello"
 ```
 
-**Expected:** You get a response! 🎉
+**Kỳ vọng:** Bạn nhận được response! 🎉
 
-**Stop the server:** Press `Ctrl+C`
+**Stop server:** Nhấn `Ctrl+C`
 
-### Step 3: Docker Basics (5 minutes)
+### Step 3: Docker Basics (5 phút)
 
 ```bash
-cd ../../02-docker/develop
+# Build phải chạy từ project root, không chạy trong 02-docker/develop
+# Nếu đang ở 02-docker/develop, command này sẽ đưa bạn về project root
+cd ../..
 
 # Build image
-docker build -t my-agent .
+docker build -f 02-docker/develop/Dockerfile -t my-agent .
 
 # Run container
 docker run -p 8000:8000 my-agent
 ```
 
-Test again:
+Test lại:
 ```bash
-curl http://localhost:8000/ask -X POST \
-  -H "Content-Type: application/json" \
-  -d '{"question": "What is Docker?"}'
+curl -X POST "http://localhost:8000/ask?question=What%20is%20Docker%3F"
 ```
 
-**Expected:** Same response, but now in a container! 🐳
+**Kỳ vọng:** Cùng response, nhưng bây giờ chạy trong container! 🐳
 
-**Stop:** `Ctrl+C` or `docker stop <container-id>`
+**Stop:** `Ctrl+C` hoặc `docker stop <container-id>`
 
-### Step 4: Deploy to Cloud (10 minutes)
+### Step 4: Deploy to Cloud (10 phút)
 
 ```bash
-cd ../../03-cloud-deployment/railway
+cd 03-cloud-deployment/railway
 
-# Install Railway CLI
+# Install Railway CLI vào user folder để tránh lỗi EACCES trên Ubuntu/Linux
+mkdir -p ~/.npm-global
+npm config set prefix ~/.npm-global
+export PATH="$HOME/.npm-global/bin:$PATH"
 npm i -g @railway/cli
 
-# Login (opens browser)
+# Login (mở browser)
 railway login
 
 # Initialize project
@@ -103,22 +106,22 @@ railway init
 # Deploy!
 railway up
 
-# Get your URL
+# Lấy URL của bạn
 railway domain
 ```
 
-**Expected:** You get a public URL like `https://your-agent.railway.app`
+**Kỳ vọng:** Bạn nhận được một public URL như `https://your-agent.railway.app`
 
-Test it:
+Test URL đó:
 ```bash
 curl https://your-agent.railway.app/ask -X POST \
   -H "Content-Type: application/json" \
   -d '{"question": "Am I on the cloud?"}'
 ```
 
-**Expected:** Response from the cloud! 🌐
+**Kỳ vọng:** Response từ cloud! 🌐
 
-### Step 5: Add Security (10 minutes)
+### Step 5: Add Security (10 phút)
 
 ```bash
 cd ../../04-api-gateway/develop
@@ -127,74 +130,76 @@ cd ../../04-api-gateway/develop
 export AGENT_API_KEY="my-secret-key"
 
 # Run
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 python app.py
 ```
 
-Test without key (should fail):
+Test khi không có key (phải fail):
 ```bash
-curl http://localhost:8000/ask -X POST \
-  -H "Content-Type: application/json" \
-  -d '{"question": "Hello"}'
+curl -X POST "http://localhost:8000/ask?question=Hello"
 # Expected: 401 Unauthorized
 ```
 
-Test with key (should work):
+Test khi có key (phải chạy được):
 ```bash
-curl http://localhost:8000/ask -X POST \
-  -H "X-API-Key: my-secret-key" \
-  -H "Content-Type: application/json" \
-  -d '{"question": "Hello"}'
+curl -X POST "http://localhost:8000/ask?question=Hello" \
+  -H "X-API-Key: my-secret-key"
 # Expected: 200 OK
 ```
 
 ---
 
-## 🎓 What You Just Did
+## 🎓 Bạn vừa làm gì
 
-1. ✅ Ran an AI agent locally
-2. ✅ Containerized it with Docker
-3. ✅ Deployed it to the cloud
-4. ✅ Added API key authentication
+1. ✅ Chạy một AI agent local
+2. ✅ Containerize bằng Docker
+3. ✅ Deploy lên cloud
+4. ✅ Thêm API key authentication
 
-**Congratulations!** You've completed the basics. 🎉
+**Chúc mừng!** Bạn đã hoàn thành phần basics. 🎉
 
 ---
 
-## 📚 Next Steps
+## 📚 Bước tiếp theo
 
-Now that you've seen it work, go deeper:
+Bây giờ bạn đã thấy hệ thống chạy được, hãy đi sâu hơn:
 
-### Option A: Follow Full Lab (Recommended)
+### Option A: Theo Full Lab (Recommended)
 
-Read [CODE_LAB.md](CODE_LAB.md) for detailed explanations and exercises.
+Đọc [CODE_LAB.md](CODE_LAB.md) để xem giải thích chi tiết và exercises.
 
-**Time:** 3-4 hours  
-**Outcome:** Deep understanding + production-ready skills
+**Thời gian:** 3-4 giờ
 
-### Option B: Jump to Final Project
+**Kết quả:** Hiểu sâu + kỹ năng production-ready
 
-Go straight to Part 6 and build from scratch.
+### Option B: Nhảy thẳng tới Final Project
+
+Đi thẳng tới Part 6 và build from scratch.
 
 ```bash
 cd 06-lab-complete
 cat README.md
 ```
 
-**Time:** 1-2 hours  
-**Outcome:** Working production agent
+**Thời gian:** 1-2 giờ
+
+**Kết quả:** Production agent chạy được
 
 ### Option C: Explore Examples
 
-Browse through each section's `develop/` and `production/` folders.
+Duyệt qua các folder `develop/` và `production/` trong từng section.
 
-**Time:** 1 hour  
-**Outcome:** See different patterns and approaches
+**Thời gian:** 1 giờ
+
+**Kết quả:** Thấy các pattern và approach khác nhau
 
 ---
 
-## 🆘 Stuck?
+## 🆘 Bị kẹt?
 
-### Common Issues
+### Lỗi thường gặp
 
 **"Port already in use"**
 ```bash
@@ -211,63 +216,93 @@ lsof -ti:8000 | xargs kill -9
 **"railway: command not found"**
 ```bash
 # Install Railway CLI
+mkdir -p ~/.npm-global
+npm config set prefix ~/.npm-global
+export PATH="$HOME/.npm-global/bin:$PATH"
 npm i -g @railway/cli
 
 # Or with Homebrew (macOS)
 brew install railway
 ```
 
-**"Module not found"**
+**"EACCES: permission denied" khi `npm i -g`**
 ```bash
-# Install dependencies
-pip install -r requirements.txt
+# npm global đang trỏ tới /usr/local nhưng user hiện tại không có quyền ghi
+# Cài global packages vào folder của user:
+mkdir -p ~/.npm-global
+npm config set prefix ~/.npm-global
+export PATH="$HOME/.npm-global/bin:$PATH"
+npm i -g @railway/cli
+
+# Để PATH còn hiệu lực ở terminal mới:
+echo 'export PATH="$HOME/.npm-global/bin:$PATH"' >> ~/.bashrc
+source ~/.bashrc
 ```
 
-### Get Help
+**"Module not found"**
+```bash
+# Tạo và activate virtual environment trước
+python3 -m venv .venv
+source .venv/bin/activate
+
+# Install dependencies vào .venv
+python -m pip install -r requirements.txt
+```
+
+**"externally-managed-environment" hoặc PEP 668**
+```bash
+# Đừng install trực tiếp vào system Python trên Ubuntu/Debian mới
+# Hãy dùng virtual environment:
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+### Cần trợ giúp
 
 1. Check [TROUBLESHOOTING.md](TROUBLESHOOTING.md)
-2. Search error message on Google
-3. Ask instructor or classmates
-4. Check [QUICK_REFERENCE.md](QUICK_REFERENCE.md) for commands
+2. Search error message trên Google
+3. Hỏi instructor hoặc classmates
+4. Check [QUICK_REFERENCE.md](QUICK_REFERENCE.md) để xem commands
 
 ---
 
 ## 📖 Documentation Map
 
 ```
-START HERE
+BẮT ĐẦU Ở ĐÂY
     ↓
-QUICK_START.md (you are here)
+QUICK_START.md (bạn đang ở đây)
     ↓
-    ├─→ Want full tutorial? → CODE_LAB.md
-    ├─→ Need commands? → QUICK_REFERENCE.md
-    ├─→ Hit an error? → TROUBLESHOOTING.md
-    └─→ Want motivation? → LEARNING_PATH.md
+    ├─→ Muốn full tutorial? → CODE_LAB.md
+    ├─→ Cần commands? → QUICK_REFERENCE.md
+    ├─→ Gặp error? → TROUBLESHOOTING.md
+    └─→ Cần motivation? → LEARNING_PATH.md
 ```
 
 ---
 
 ## 💡 Pro Tips
 
-### Tip 1: Use Multiple Terminals
+### Tip 1: Dùng nhiều Terminal
 
 ```
 Terminal 1: Run server
 Terminal 2: Test with curl
-Terminal 3: View logs
+Terminal 3: Xem logs
 ```
 
-### Tip 2: Keep Docker Desktop Open
+### Tip 2: Luôn mở Docker Desktop
 
-Docker commands won't work if Docker Desktop is closed.
+Docker commands sẽ không chạy nếu Docker Desktop đang đóng.
 
-### Tip 3: Save Your Commands
+### Tip 3: Lưu lại commands của bạn
 
-Create a `commands.sh` file with your frequently used commands:
+Tạo file `commands.sh` chứa các command bạn dùng thường xuyên:
 
 ```bash
 #!/bin/bash
-# My useful commands
+# Commands hữu ích của tôi
 
 # Build and run
 alias build="docker build -t my-agent ."
@@ -277,21 +312,21 @@ alias run="docker run -p 8000:8000 my-agent"
 alias test="curl http://localhost:8000/health"
 ```
 
-### Tip 4: Use .env Files
+### Tip 4: Dùng .env files
 
-Instead of exporting variables:
+Thay vì export variables:
 ```bash
 export API_KEY=secret
 export PORT=8000
 ```
 
-Create `.env` file:
+Tạo file `.env`:
 ```
 API_KEY=secret
 PORT=8000
 ```
 
-Then load it:
+Sau đó load file:
 ```bash
 source .env
 # or
@@ -302,9 +337,9 @@ export $(cat .env | xargs)
 
 ## 🎯 Success Checklist
 
-After Quick Start, you should be able to:
+Sau Quick Start, bạn nên có thể:
 
-- [ ] Run Python app locally
+- [ ] Run Python app local
 - [ ] Build Docker image
 - [ ] Run Docker container
 - [ ] Deploy to Railway
@@ -312,61 +347,61 @@ After Quick Start, you should be able to:
 - [ ] Add API authentication
 - [ ] Test with curl
 
-If you checked all boxes, you're ready for the full lab! 🚀
+Nếu bạn đã tick hết các box, bạn đã sẵn sàng cho full lab! 🚀
 
 ---
 
 ## 🏃 Speed Run Challenge
 
-Think you're fast? Try this:
+Bạn nghĩ mình nhanh? Thử challenge này:
 
-**Challenge:** Deploy a secured agent to the cloud in 15 minutes.
+**Challenge:** Deploy một secured agent lên cloud trong 15 phút.
 
-**Rules:**
-1. Start from scratch
-2. Must have Docker
-3. Must have authentication
-4. Must have public URL
-5. Must work when tested
+**Luật:**
+1. Bắt đầu from scratch
+2. Phải có Docker
+3. Phải có authentication
+4. Phải có public URL
+5. Phải chạy được khi test
 
-**Leaderboard:**
-- 🥇 < 10 minutes: Deployment Master
-- 🥈 10-15 minutes: Speed Demon
-- 🥉 15-20 minutes: Quick Learner
-- 📚 > 20 minutes: Keep practicing!
+**Bảng xếp hạng:**
+- 🥇 < 10 phút: Deployment Master
+- 🥈 10-15 phút: Speed Demon
+- 🥉 15-20 phút: Quick Learner
+- 📚 > 20 phút: Tiếp tục luyện tập!
 
 ---
 
 ## 🎓 Learning Modes
 
-Choose your style:
+Chọn style của bạn:
 
-### 🐢 Turtle Mode (Recommended for beginners)
-- Read everything carefully
-- Do all exercises
-- Understand before moving on
-- **Time:** 4 hours
-- **Retention:** High
+### 🐢 Turtle Mode (Recommended cho beginners)
+- Đọc kỹ mọi thứ
+- Làm tất cả exercises
+- Hiểu trước khi chuyển tiếp
+- **Time:** 4 giờ
+- **Retention:** Cao
 
-### 🐇 Rabbit Mode (For experienced developers)
-- Skim documentation
+### 🐇 Rabbit Mode (Dành cho experienced developers)
+- Đọc lướt documentation
 - Run examples
-- Jump to final project
-- **Time:** 1.5 hours
-- **Retention:** Medium
+- Nhảy tới final project
+- **Time:** 1.5 giờ
+- **Retention:** Trung bình
 
-### 🚀 Rocket Mode (For experts)
-- Read requirements only
+### 🚀 Rocket Mode (Dành cho experts)
+- Chỉ đọc requirements
 - Build from scratch
-- Reference docs when stuck
-- **Time:** 1 hour
-- **Retention:** High (if you succeed)
+- Reference docs khi bị kẹt
+- **Time:** 1 giờ
+- **Retention:** Cao (nếu bạn thành công)
 
 ---
 
 ## 📊 Progress Tracking
 
-Mark your progress:
+Đánh dấu progress của bạn:
 
 ```
 Day 12 Lab Progress
@@ -393,12 +428,12 @@ Status: 4/10 complete (40%)
 
 ## 🎉 Celebrate Small Wins
 
-- ✅ First successful curl? → You're a tester!
-- ✅ First Docker build? → You're a containerizer!
-- ✅ First deployment? → You're a cloud engineer!
-- ✅ First secured API? → You're a security expert!
+- ✅ First successful curl? → Bạn là tester rồi!
+- ✅ First Docker build? → Bạn đã biết containerize!
+- ✅ First deployment? → Bạn là cloud engineer rồi!
+- ✅ First secured API? → Bạn là security expert!
 
-Every step counts. Keep going! 💪
+Mỗi bước đều đáng giá. Tiếp tục nhé! 💪
 
 ---
 
@@ -408,8 +443,8 @@ Every step counts. Keep going! 💪
 - **Commands:** [QUICK_REFERENCE.md](QUICK_REFERENCE.md)
 - **Errors:** [TROUBLESHOOTING.md](TROUBLESHOOTING.md)
 - **Motivation:** [LEARNING_PATH.md](LEARNING_PATH.md)
-- **Grading:** [INSTRUCTOR_GUIDE.md](INSTRUCTOR_GUIDE.md) (for instructors)
+- **Grading:** [INSTRUCTOR_GUIDE.md](INSTRUCTOR_GUIDE.md) (cho instructors)
 
 ---
 
-**Ready for more? Open [CODE_LAB.md](CODE_LAB.md) and dive deep! 🏊**
+**Sẵn sàng đi tiếp? Mở [CODE_LAB.md](CODE_LAB.md) và đi sâu hơn! 🏊**
