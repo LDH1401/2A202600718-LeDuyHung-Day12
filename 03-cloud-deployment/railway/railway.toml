@@ -5,15 +5,12 @@
 # ============================================================
 
 [build]
-# Railway tự detect Dockerfile nếu có.
-# Nếu không có Dockerfile, dùng Nixpacks (auto-detect Python).
-builder = "NIXPACKS"
+# Dùng Dockerfile để tránh lỗi auto-detect builder.
+builder = "DOCKERFILE"
 
 [deploy]
-# ✅ Start command — Railway inject PORT tự động
-startCommand = "uvicorn app:app --host 0.0.0.0 --port $PORT"
-
-# Health check — Railway restart nếu fail
+# Health check — Railway restart nếu fail.
+# Start command nằm trong Dockerfile CMD để shell expand PORT an toàn.
 healthcheckPath = "/health"
 healthcheckTimeout = 30
 
